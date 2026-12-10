@@ -3,10 +3,12 @@ import FormularioCliente from "./components/FormularioCliente";
 import ConsultaCliente from "./components/ConsultaCliente";
 import ListaClientes from "./components/ListaClientes";
 import { JsonClienteRepository } from "@/lib/repositories/JsonClienteRepository";
+import { exigirAutenticacao } from "@/lib/supabase/auth";
 
 export const instant = false;
 
 export default async function Home() {
+  await exigirAutenticacao();
   const repositorio = new JsonClienteRepository();
   const clientes = await repositorio.listar();
 
