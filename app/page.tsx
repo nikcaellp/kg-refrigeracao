@@ -4,11 +4,15 @@ import ConsultaCliente from "./components/ConsultaCliente";
 import ListaClientes from "./components/ListaClientes";
 import { JsonClienteRepository } from "@/lib/repositories/JsonClienteRepository";
 import { exigirAutenticacao } from "@/lib/supabase/auth";
+import { connection } from "next/server";
+import { sair } from "./login/actions";
 
 export const instant = false;
 
 export default async function Home() {
+  await connection();
   await exigirAutenticacao();
+
   const repositorio = new JsonClienteRepository();
   const clientes = await repositorio.listar();
 
@@ -16,13 +20,26 @@ export default async function Home() {
     <main className="min-h-screen bg-gray-100 px-3 py-5 text-gray-900 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto w-full max-w-5xl">
         <header className="mb-6 rounded-xl bg-white p-5 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-            KG Refrigeração
-          </h1>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                KG Refrigeração
+              </h1>
 
-          <p className="mt-2 text-sm text-gray-600 sm:text-base">
-            Sistema de cadastro e gerenciamento de clientes
-          </p>
+              <p className="mt-2 text-sm text-gray-600 sm:text-base">
+                Sistema de cadastro e gerenciamento de clientes
+              </p>
+            </div>
+
+            <form action={sair}>
+              <button
+                type="submit"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+              >
+                Sair da conta
+              </button>
+            </form>
+          </div>
 
           <nav
             aria-label="Navegação principal"

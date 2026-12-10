@@ -16,6 +16,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Cliente } from "@/types/Cliente";
 import { JsonClienteRepository } from "@/lib/repositories/JsonClienteRepository";
+import { exigirAutenticacao } from "@/lib/supabase/auth";
 
 const clienteSchema = z.object({
   cpf: z
@@ -58,6 +59,7 @@ export async function cadastrarCliente(
   estadoAnterior: EstadoCadastro,
   formData: FormData
 ): Promise<EstadoCadastro> {
+  await exigirAutenticacao();
   const dados = {
     cpf: String(formData.get("cpf") ?? ""),
     nome: String(formData.get("nome") ?? ""),
@@ -111,6 +113,7 @@ type ResultadoConsulta = {
 export async function consultarClientePorCpf(
   cpf: string
 ): Promise<ResultadoConsulta> {
+  await exigirAutenticacao();
   const validacao = cpfConsultaSchema.safeParse(cpf);
 
   if (!validacao.success) {
@@ -181,6 +184,7 @@ export async function atualizarCliente(
   estadoAnterior: EstadoAtualizacao,
   formData: FormData
 ): Promise<EstadoAtualizacao> {
+  await exigirAutenticacao();
   const dados = {
     cpf: String(formData.get("cpf") ?? ""),
     nome: String(formData.get("nome") ?? ""),
@@ -248,6 +252,7 @@ type ResultadoInativacao = {
 export async function inativarCliente(
   cpf: string
 ): Promise<ResultadoInativacao> {
+  await exigirAutenticacao();
   const validacao = cpfInativacaoSchema.safeParse(cpf);
 
   if (!validacao.success) {
