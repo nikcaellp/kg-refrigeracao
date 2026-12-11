@@ -1,0 +1,18 @@
+[
+  {
+    "cpf": "31415926590",
+    "nome": "João da Silva",
+    "telefone": "(84) 99999-1002",
+    "endereco": "Rua das Flores, 120, Centro, Cruzeta/RN",
+    "id": 1,
+    "status": "ATIVO"
+  },
+  {
+    "cpf": "73185260490",
+    "nome": "Maria Oliveira",
+    "telefone": "(84) 99999-1002",
+    "endereco": "Rua Nova, 45, Centro, Acari/RN",
+    "id": 2,
+    "status": "ATIVO"
+  }
+]

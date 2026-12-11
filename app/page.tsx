@@ -2,7 +2,7 @@
 import FormularioCliente from "./components/FormularioCliente";
 import ConsultaCliente from "./components/ConsultaCliente";
 import ListaClientes from "./components/ListaClientes";
-import { JsonClienteRepository } from "@/lib/repositories/JsonClienteRepository";
+import { SupabaseClienteRepository } from "@/lib/repositories/SupabaseClienteRepository";
 import { exigirAutenticacao } from "@/lib/supabase/auth";
 import { connection } from "next/server";
 import { sair } from "./login/actions";
@@ -13,7 +13,7 @@ export default async function Home() {
   await connection();
   await exigirAutenticacao();
 
-  const repositorio = new JsonClienteRepository();
+  const repositorio = new SupabaseClienteRepository();;
   const clientes = await repositorio.listar();
 
   return (

@@ -1,4 +1,3 @@
-
 "use server";
 
 import {
@@ -12,11 +11,12 @@ import {
 } from "@/lib/validations/cliente";
 
 import { ClienteService } from "@/lib/services/ClienteService";
+import { SupabaseClienteRepository } from "@/lib/repositories/SupabaseClienteRepository";
+import { exigirAutenticacao } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Cliente } from "@/types/Cliente";
-import { JsonClienteRepository } from "@/lib/repositories/JsonClienteRepository";
-import { exigirAutenticacao } from "@/lib/supabase/auth";
 
 const clienteSchema = z.object({
   cpf: z
@@ -26,6 +26,7 @@ const clienteSchema = z.object({
     .max(14, "CPF inválido.")
     .refine(validarCpf, "Informe um CPF válido.")
     .transform(normalizarCpf),
+
   nome: z
     .string()
     .trim()
@@ -41,6 +42,7 @@ const clienteSchema = z.object({
     .max(15)
     .refine(validarTelefone, "Informe um telefone válido.")
     .transform((telefone) => telefone.replace(/\D/g, "")),
+
   endereco: z.string().trim().min(1, "Informe o endereço.").max(250),
 });
 
@@ -60,6 +62,7 @@ export async function cadastrarCliente(
   formData: FormData
 ): Promise<EstadoCadastro> {
   await exigirAutenticacao();
+
   const dados = {
     cpf: String(formData.get("cpf") ?? ""),
     nome: String(formData.get("nome") ?? ""),
@@ -78,7 +81,7 @@ export async function cadastrarCliente(
   }
 
   try {
-    const repositorio = new JsonClienteRepository();
+    const repositorio = new SupabaseClienteRepository();
     const servico = new ClienteService(repositorio);
 
     await servico.cadastrar(validacao.data);
@@ -114,6 +117,7 @@ export async function consultarClientePorCpf(
   cpf: string
 ): Promise<ResultadoConsulta> {
   await exigirAutenticacao();
+
   const validacao = cpfConsultaSchema.safeParse(cpf);
 
   if (!validacao.success) {
@@ -124,13 +128,13 @@ export async function consultarClientePorCpf(
   }
 
   try {
-    const repositorio = new JsonClienteRepository();
+    const repositorio = new SupabaseClienteRepository();
     const cliente = await repositorio.buscarPorCpf(validacao.data);
 
     if (!cliente) {
       return {
         cliente: null,
-        mensagem: "Cliente não encontrado",
+        mensagem: "Cliente não encontrado.",
       };
     }
 
@@ -145,11 +149,13 @@ export async function consultarClientePorCpf(
     };
   }
 }
+
 const atualizarClienteSchema = z.object({
   cpf: z
     .string()
     .regex(/^\d{11}$/, "CPF inválido.")
     .refine(validarCpf, "Informe um CPF válido."),
+
   nome: z
     .string()
     .trim()
@@ -165,6 +171,7 @@ const atualizarClienteSchema = z.object({
     .max(15)
     .refine(validarTelefone, "Informe um telefone válido.")
     .transform((telefone) => telefone.replace(/\D/g, "")),
+
   endereco: z.string().trim().min(1, "Informe o endereço.").max(250),
 });
 
@@ -185,6 +192,7 @@ export async function atualizarCliente(
   formData: FormData
 ): Promise<EstadoAtualizacao> {
   await exigirAutenticacao();
+
   const dados = {
     cpf: String(formData.get("cpf") ?? ""),
     nome: String(formData.get("nome") ?? ""),
@@ -203,7 +211,7 @@ export async function atualizarCliente(
   }
 
   try {
-    const repositorio = new JsonClienteRepository();
+    const repositorio = new SupabaseClienteRepository();
 
     const clienteAtualizado = await repositorio.atualizar(
       validacao.data.cpf,
@@ -238,6 +246,7 @@ export async function atualizarCliente(
     };
   }
 }
+
 const cpfInativacaoSchema = z
   .string()
   .regex(/^\d{11}$/, "Informe um CPF com 11 números.")
@@ -253,6 +262,7 @@ export async function inativarCliente(
   cpf: string
 ): Promise<ResultadoInativacao> {
   await exigirAutenticacao();
+
   const validacao = cpfInativacaoSchema.safeParse(cpf);
 
   if (!validacao.success) {
@@ -263,7 +273,7 @@ export async function inativarCliente(
   }
 
   try {
-    const repositorio = new JsonClienteRepository();
+    const repositorio = new SupabaseClienteRepository();
 
     const clienteInativado = await repositorio.inativar(
       validacao.data
